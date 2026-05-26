@@ -14,6 +14,31 @@
 
 项目处于 MVP 设计完成、尚未初始化应用代码的阶段。不要假设已有 Next.js、数据库、队列或测试框架。开始实施前，应先创建明确的 implementation plan。
 
+## 本地依赖
+
+本项目本地开发使用 Colima + Docker CLI / Docker Compose 启动 Postgres 和 Redis，不使用 Docker Desktop。
+
+常用命令：
+
+```bash
+colima start
+pnpm db:up
+pnpm db:down
+pnpm db:logs
+```
+
+Postgres 默认连接：
+
+```text
+postgresql://postgres:postgres@127.0.0.1:5432/ai_novel_pa
+```
+
+Redis 默认连接：
+
+```text
+redis://127.0.0.1:6379
+```
+
 ## 产品原则
 
 - 面向中文网文开书包，不做通用小说工具优先。

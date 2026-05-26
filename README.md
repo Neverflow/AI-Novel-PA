@@ -96,6 +96,70 @@ Agent 工程负责：
 
 - [AI 小说平台 MVP 设计](docs/superpowers/specs/2026-05-26-ai-novel-platform-design.md)
 
+## 本地开发
+
+本项目本地依赖使用 **Colima + Docker CLI / Docker Compose**，不使用 Docker Desktop。
+
+首次安装本机工具：
+
+```bash
+brew install colima docker docker-compose
+colima start
+```
+
+启动 Postgres 和 Redis：
+
+```bash
+pnpm db:up
+```
+
+初始化数据库：
+
+```bash
+cp .env.example .env
+pnpm install
+pnpm db:generate
+pnpm db:migrate --name init
+pnpm db:seed
+```
+
+启动应用和 Worker：
+
+```bash
+pnpm dev
+pnpm worker
+```
+
+查看数据库：
+
+```bash
+pnpm prisma studio
+```
+
+也可以使用 TablePlus、DBeaver、DataGrip 或 pgAdmin，连接信息：
+
+```text
+Host: 127.0.0.1
+Port: 5432
+User: postgres
+Password: postgres
+Database: ai_novel_pa
+```
+
+查看 Redis：
+
+```bash
+docker exec -it ai-novel-redis redis-cli
+```
+
+也可以使用 Redis Insight，连接信息：
+
+```text
+Host: 127.0.0.1
+Port: 6379
+Password: 空
+```
+
 ## 后续计划
 
 建议实施顺序：

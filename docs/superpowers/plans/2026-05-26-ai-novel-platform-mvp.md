@@ -6,7 +6,7 @@
 
 **架构：** 使用 Next.js App Router 单体应用承载用户界面、Server Actions、API Routes 和管理后台。通过 Prisma 将持久化状态写入 Postgres，通过 Redis 上的 BullMQ 执行异步生成任务，并用 CLI JSON 事件协议保持 Agent 工程可替换。第一版使用 Mock Agent，这样无需真实模型供应商也能测试平台闭环、计费和成果 schema。
 
-**技术栈：** Next.js、TypeScript、Prisma、Postgres、Redis、BullMQ、Zod、Vitest、Playwright、pnpm。
+**技术栈：** Next.js、TypeScript、Prisma、Postgres、Redis、BullMQ、Zod、Vitest、Playwright、pnpm、Colima、Docker Compose。
 
 ---
 
@@ -38,6 +38,7 @@
 - `playwright.config.ts`: E2E 配置。
 - `.env.example`: 本地必需环境变量示例。
 - `.gitignore`: 扩展 Next.js、环境变量、Prisma 和 coverage 忽略规则。
+- `docker-compose.yml`: 使用 Colima + Docker Compose 启动 Postgres 和 Redis。
 
 ### 应用壳和用户界面
 
@@ -105,6 +106,7 @@
 - 创建： `vitest.config.ts`
 - 创建： `playwright.config.ts`
 - 创建： `.env.example`
+- 创建： `docker-compose.yml`
 - 修改： `.gitignore`
 
 - [ ] **步骤 1：创建 `package.json`**
@@ -257,7 +259,49 @@ REDIS_URL="redis://127.0.0.1:6379"
 MOCK_USER_EMAIL="demo@example.com"
 ```
 
-- [ ] **步骤 4：Extend `.gitignore`**
+- [ ] **步骤 4：创建 `docker-compose.yml`**
+
+```yaml
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ai-novel-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ai_novel_pa
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ai_novel_pa"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: ai-novel-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
+  redis-data:
+```
+
+- [ ] **步骤 5：扩展 `.gitignore`**
 
 Keep the existing `.superpowers/` line and add:
 
@@ -273,7 +317,7 @@ test-results/
 *.log
 ```
 
-- [ ] **步骤 5：Install dependencies**
+- [ ] **步骤 6：安装依赖**
 
 运行：
 
@@ -283,7 +327,7 @@ pnpm install
 
 预期：`pnpm-lock.yaml` is created and installation exits with code 0.
 
-- [ ] **步骤 6：运行 baseline checks**
+- [ ] **步骤 7：运行 baseline checks**
 
 运行：
 
@@ -293,10 +337,10 @@ pnpm test
 
 预期：Vitest 启动；若还没有测试则干净退出，后续有测试后正常运行。
 
-- [ ] **步骤 7：提交**
+- [ ] **步骤 8：提交**
 
 ```bash
-git add package.json pnpm-lock.yaml next.config.ts tsconfig.json vitest.config.ts playwright.config.ts .env.example .gitignore
+git add package.json pnpm-lock.yaml next.config.ts tsconfig.json vitest.config.ts playwright.config.ts .env.example docker-compose.yml .gitignore
 git commit -m "chore: scaffold next app tooling"
 ```
 
@@ -1110,16 +1154,18 @@ pnpm db:generate
 
 预期：Prisma client is generated successfully.
 
-- [ ] **步骤 5：运行 migration and seed with local Postgres**
+- [ ] **步骤 5：使用 Colima + Docker Compose 启动数据库并运行 migration/seed**
 
 运行：
 
 ```bash
+colima start
+pnpm db:up
 pnpm db:migrate --name init
 pnpm db:seed
 ```
 
-预期：migration succeeds and seed exits with code 0. If Postgres is not running, start a local Postgres service and rerun the same commands.
+预期：Postgres 和 Redis 容器启动成功，migration succeeds and seed exits with code 0.
 
 - [ ] **步骤 6：提交**
 
