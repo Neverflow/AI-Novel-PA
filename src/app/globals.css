@@ -48,3 +48,47 @@ textarea {
 .muted {
   color: var(--muted);
 }
+
+.stack {
+  display: grid;
+  gap: 12px;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.link-row a {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.inline-form input {
+  min-width: 180px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.inline-form button {
+  color: white;
+  background: var(--accent);
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 12px;
+}
