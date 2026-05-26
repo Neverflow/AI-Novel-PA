@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import type { AgentInput } from "@/lib/agent/schema";
 import { JOB_STAGES } from "@/lib/jobs/stages";
@@ -64,7 +65,7 @@ export async function createOpeningPackageJob(input: {
         userId: input.userId,
         agentConfigId: agentConfig.id,
         userPrompt: input.userPrompt,
-        constraints: input.constraints,
+        constraints: input.constraints as Prisma.InputJsonObject,
         selectedModel: input.selectedModel,
         estimateInputTokens: estimate.inputTokens,
         estimateOutputTokens: estimate.outputTokens,
