@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AdminDashboardView } from "@/components/admin-dashboard-view";
 import { AppShell } from "@/components/app-shell";
 import { prisma } from "@/lib/db";
 
@@ -17,21 +17,13 @@ export default async function AdminPage() {
 
   return (
     <AppShell>
-      <h1>管理后台</h1>
-      <div className="metric-grid">
-        <section className="panel">用户：{users}</section>
-        <section className="panel">任务：{jobs}</section>
-        <section className="panel">Agent：{agents}</section>
-        <section className="panel">
-          收入 / 成本：{userPriceMicros.toString()} / {providerCostMicros.toString()} microUSD
-        </section>
-      </div>
-      <nav className="link-row" aria-label="管理后台导航">
-        <Link href="/admin/users">用户额度</Link>
-        <Link href="/admin/models">模型价格</Link>
-        <Link href="/admin/agents">Agent 配置</Link>
-        <Link href="/admin/jobs">任务</Link>
-      </nav>
+      <AdminDashboardView
+        users={users}
+        jobs={jobs}
+        agents={agents}
+        providerCostMicros={providerCostMicros.toString()}
+        userPriceMicros={userPriceMicros.toString()}
+      />
     </AppShell>
   );
 }

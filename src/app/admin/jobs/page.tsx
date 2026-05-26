@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AdminJobsView } from "@/components/admin-jobs-view";
 import { AppShell } from "@/components/app-shell";
 import { prisma } from "@/lib/db";
 
@@ -13,22 +13,17 @@ export default async function AdminJobsPage() {
 
   return (
     <AppShell>
-      <h1>任务</h1>
-      <div className="stack">
-        {jobs.map((job) => (
-          <section className="panel" key={job.id}>
-            <Link href={`/jobs/${job.id}`}>
-              <strong>{job.id}</strong>
-            </Link>
-            <p className="muted">
-              {job.user.email} / {job.status} / {job.selectedModel}
-            </p>
-            <p>预估售价：{job.estimatedUserPriceMicros.toString()} microUSD</p>
-            <p>实际售价：{job.actualUserPriceMicros.toString()} microUSD</p>
-            {job.errorMessage ? <p>错误：{job.errorMessage}</p> : null}
-          </section>
-        ))}
-      </div>
+      <AdminJobsView
+        jobs={jobs.map((job) => ({
+          id: job.id,
+          userEmail: job.user.email,
+          status: job.status,
+          selectedModel: job.selectedModel,
+          estimatedUserPriceMicros: job.estimatedUserPriceMicros.toString(),
+          actualUserPriceMicros: job.actualUserPriceMicros.toString(),
+          errorMessage: job.errorMessage,
+        }))}
+      />
     </AppShell>
   );
 }

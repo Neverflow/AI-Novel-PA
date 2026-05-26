@@ -1,4 +1,4 @@
-import { grantCreditsAction } from "@/app/actions/admin";
+import { AdminUsersView } from "@/components/admin-users-view";
 import { AppShell } from "@/components/app-shell";
 import { prisma } from "@/lib/db";
 
@@ -12,21 +12,14 @@ export default async function AdminUsersPage() {
 
   return (
     <AppShell>
-      <h1>用户额度</h1>
-      <div className="stack">
-        {users.map((user) => (
-          <section className="panel" key={user.id}>
-            <h2>{user.email}</h2>
-            <p>可用：{user.creditAccount ? user.creditAccount.balanceMicros.toString() : "0"} microUSD</p>
-            <p>冻结：{user.creditAccount ? user.creditAccount.frozenBalanceMicros.toString() : "0"} microUSD</p>
-            <form action={grantCreditsAction} className="inline-form">
-              <input type="hidden" name="userId" value={user.id} />
-              <input name="amountMicros" type="number" min="1" defaultValue="1000000" aria-label="发放额度" />
-              <button type="submit">发放测试额度</button>
-            </form>
-          </section>
-        ))}
-      </div>
+      <AdminUsersView
+        users={users.map((user) => ({
+          id: user.id,
+          email: user.email,
+          balanceMicros: user.creditAccount ? user.creditAccount.balanceMicros.toString() : "0",
+          frozenBalanceMicros: user.creditAccount ? user.creditAccount.frozenBalanceMicros.toString() : "0",
+        }))}
+      />
     </AppShell>
   );
 }
