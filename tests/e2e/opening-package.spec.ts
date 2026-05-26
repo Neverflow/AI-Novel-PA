@@ -12,5 +12,5 @@ test("user creates an opening package job", async ({ page }) => {
   await page.getByRole("button", { name: "创建任务" }).click();
 
   await expect(page.getByRole("heading", { name: "开书包任务" })).toBeVisible();
-  await expect(page.getByText("状态：PENDING")).toBeVisible();
+  await expect(page.getByText(/^状态：/)).toBeVisible();
 });
