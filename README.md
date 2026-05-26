@@ -32,13 +32,13 @@ Agent 工程可以是：
 
 ## MVP 架构
 
-计划技术栈：
+当前技术栈：
 
 - Next.js 全栈应用。
 - Postgres 存储用户、任务、成果、用量和账本。
-- Redis Queue 执行异步生成任务。
+- Redis + BullMQ 执行异步生成任务。
 - Worker 调用 CLI Agent Adapter。
-- Model Gateway 统一模型调用、token 用量和供应商成本。
+- 模型价格配置统一维护 token 成本、用户售价和毛利率。
 
 平台负责：
 
@@ -108,6 +108,8 @@ brew install colima docker docker-compose
 colima start
 ```
 
+如果 `docker compose version` 无法识别 Compose 插件，先确认 Homebrew 的 Docker Compose plugin 已被 Docker CLI 发现。
+
 启动 Postgres 和 Redis：
 
 ```bash
@@ -123,6 +125,14 @@ pnpm db:generate
 pnpm db:migrate --name init
 pnpm db:seed
 ```
+
+`pnpm install` 会通过 `postinstall` 自动执行 `prisma generate`。如果编辑器里出现 `@prisma/client` 或 `PrismaClient` 类型报红，可以手动运行：
+
+```bash
+pnpm db:generate
+```
+
+VS Code 已配置使用项目内 TypeScript SDK。若类型红线仍残留，执行 `TypeScript: Restart TS Server` 或重开窗口。
 
 启动应用和 Worker：
 
@@ -142,7 +152,7 @@ pnpm test:e2e
 查看数据库：
 
 ```bash
-pnpm prisma studio
+pnpm exec prisma studio
 ```
 
 也可以使用 TablePlus、DBeaver、DataGrip 或 pgAdmin，连接信息：
@@ -171,16 +181,10 @@ Password: 空
 
 ## 后续计划
 
-建议实施顺序：
+下一阶段建议优先做：
 
-1. 初始化 Next.js 项目和基础应用壳。
-2. 建立数据库 schema。
-3. 建立模型价格配置和计费计算器。
-4. 实现登录和测试额度。
-5. 实现新建任务页面和模型选择器。
-6. 接入 Redis 队列和 Worker。
-7. 实现 CLI Agent 协议和 Mock Agent。
-8. 实现任务进度页。
-9. 实现开书包成果页和导出。
-10. 实现管理后台基础能力。
-11. 接入第一个真实小说 Agent wrapper。
+1. 接入第一个真实小说 Agent wrapper。
+2. 抽象模型网关，替换当前 mock 模型引用。
+3. 增加任务详情页自动轮询和更完整的错误展示。
+4. 强化管理后台的 Agent 配置编辑能力。
+5. 补充真实模型价格配置和 API Key 管理策略。

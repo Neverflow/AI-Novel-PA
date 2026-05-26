@@ -47,6 +47,23 @@ Redis 默认连接：
 redis://127.0.0.1:6379
 ```
 
+## 类型和 Prisma Client
+
+Prisma Client 是生成产物，不直接提交到仓库。项目已配置 `postinstall` 自动执行 `prisma generate`，但在以下场景仍应手动运行：
+
+```bash
+pnpm db:generate
+```
+
+需要手动运行的典型场景：
+
+- 修改了 `prisma/schema.prisma`。
+- 刚切换分支或刚拉取依赖。
+- 编辑器提示 `@prisma/client` 没有导出 `PrismaClient`。
+- 命令行通过但 VS Code 仍有类型红线。
+
+VS Code 已配置使用项目内 TypeScript SDK。如果编辑器误报类型问题，先执行 `TypeScript: Restart TS Server`，再运行 `pnpm typecheck` 确认真实类型状态。
+
 ## 产品原则
 
 - 面向中文网文开书包，不做通用小说工具优先。
@@ -58,14 +75,14 @@ redis://127.0.0.1:6379
 
 ## 架构约定
 
-计划技术栈：
+当前技术栈：
 
 - Next.js 全栈应用。
 - Postgres。
-- Redis Queue。
+- Redis + BullMQ。
 - 独立 Worker。
 - CLI Agent Adapter。
-- Model Gateway。
+- 模型价格配置和后续 Model Gateway。
 
 实现时优先保持边界清晰：
 
@@ -105,6 +122,8 @@ redis://127.0.0.1:6379
 - `quality_report`
 
 任何真实 Agent 接入前，先实现 Mock Agent，并用它跑通任务状态、事件解析、成果校验和账本流程。
+
+接入新的 Agent 工程时，只能依赖平台约定的输入输出协议，不要让平台代码读取该 Agent 仓库的内部文件结构。推荐做法是新增或替换 `AgentConfig` 的 `workingDir` 和 `command`，保持平台只负责调度 CLI、校验事件、保存成果和结算用量。
 
 ## 计费约定
 
@@ -152,6 +171,8 @@ redis://127.0.0.1:6379
 - 用户界面和项目文档默认使用中文。
 - 代码中的标识符和文件名可以使用英文。
 - 新增复杂边界时同步更新 README、AGENTS 或设计规格。
+- 修改数据库 schema 后，同步运行 `pnpm db:generate`、必要时创建 Prisma migration，并补充相关测试。
+- 修改金额、额度、token 用量或任务状态流转时，必须运行 `pnpm typecheck`、`pnpm test` 和相关集成/E2E 测试。
 - 不要提交本地临时文件、可视化 brainstorming 输出或模型密钥。
 - `.superpowers/` 已被忽略，不要手动把它加入版本控制。
 - 任何需要真实 API Key、支付渠道或外部服务的能力，必须先做配置和 Mock 路径。
