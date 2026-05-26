@@ -92,9 +92,10 @@ Agent 工程负责：
 
 ## 当前状态
 
-项目目前处于设计阶段，详细规格见：
+项目目前处于 MVP 实施阶段，已包含 Next.js 应用壳、Prisma 数据模型、BullMQ 队列、Mock Agent、Worker、计费账本、用户开书包流程和基础管理后台。详细规格见：
 
 - [AI 小说平台 MVP 设计](docs/superpowers/specs/2026-05-26-ai-novel-platform-design.md)
+- [AI Novel Platform MVP 实施计划](docs/superpowers/plans/2026-05-26-ai-novel-platform-mvp.md)
 
 ## 本地开发
 
@@ -128,6 +129,14 @@ pnpm db:seed
 ```bash
 pnpm dev
 pnpm worker
+```
+
+运行测试：
+
+```bash
+pnpm test
+pnpm build
+pnpm test:e2e
 ```
 
 查看数据库：

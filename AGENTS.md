@@ -12,7 +12,15 @@
 
 ## 当前项目阶段
 
-项目处于 MVP 设计完成、尚未初始化应用代码的阶段。不要假设已有 Next.js、数据库、队列或测试框架。开始实施前，应先创建明确的 implementation plan。
+项目处于 MVP 实施阶段。当前仓库已经包含 Next.js、Prisma、Postgres、Redis、BullMQ、Mock Agent、Worker、计费账本、用户开书包流程和基础管理后台。继续开发时应优先沿用现有目录结构、schema 和测试方式。
+
+## 实施计划
+
+当前 MVP 实施计划位于：
+
+- `docs/superpowers/plans/2026-05-26-ai-novel-platform-mvp.md`
+
+执行该计划时，按任务顺序推进。每个任务完成后运行该任务列出的验证命令，并创建对应提交。
 
 ## 本地依赖
 
