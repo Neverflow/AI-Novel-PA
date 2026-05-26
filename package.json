@@ -19,7 +19,7 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
     "worker": "tsx src/worker/index.ts",
-    "mock-agent": "tsx scripts/mock-agent.ts"
+    "mock-agent": "node scripts/mock-agent.ts"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
