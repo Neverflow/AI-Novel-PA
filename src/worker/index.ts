@@ -1,5 +1,5 @@
 import { Worker } from "bullmq";
-import { queueConnection } from "@/lib/queue";
+import { getQueueConnection } from "@/lib/queue";
 import { processOpeningPackageJob } from "./process-job";
 
 const worker = new Worker(
@@ -7,7 +7,7 @@ const worker = new Worker(
   async (job) => {
     await processOpeningPackageJob(job.data.jobId);
   },
-  { connection: queueConnection },
+  { connection: getQueueConnection() },
 );
 
 worker.on("completed", (job) => {

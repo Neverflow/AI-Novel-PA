@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth/mock-session";
 import { createOpeningPackageJob } from "@/lib/jobs/service";
-import { openingPackageQueue } from "@/lib/queue";
+import { getOpeningPackageQueue } from "@/lib/queue";
 
 const CreateJobSchema = z.object({
   userPrompt: z.string().min(10, "创意至少需要 10 个字符"),
@@ -35,6 +35,6 @@ export async function createOpeningPackageJobAction(formData: FormData) {
     },
   });
 
-  await openingPackageQueue.add("generate", { jobId: job.id }, { jobId: job.id });
+  await getOpeningPackageQueue().add("generate", { jobId: job.id }, { jobId: job.id });
   redirect(`/jobs/${job.id}`);
 }

@@ -7,10 +7,23 @@ export type OpeningPackageJobData = {
 
 const redisUrl = process.env.REDIS_URL ? process.env.REDIS_URL : "redis://127.0.0.1:6379";
 
-export const queueConnection = new IORedis(redisUrl, {
-  maxRetriesPerRequest: null,
-});
+let queueConnection: IORedis | null = null;
+let openingPackageQueue: Queue<OpeningPackageJobData> | null = null;
 
-export const openingPackageQueue = new Queue<OpeningPackageJobData>("opening-package", {
-  connection: queueConnection,
-});
+export function getQueueConnection() {
+  if (!queueConnection) {
+    queueConnection = new IORedis(redisUrl, {
+      maxRetriesPerRequest: null,
+    });
+  }
+  return queueConnection;
+}
+
+export function getOpeningPackageQueue() {
+  if (!openingPackageQueue) {
+    openingPackageQueue = new Queue<OpeningPackageJobData>("opening-package", {
+      connection: getQueueConnection(),
+    });
+  }
+  return openingPackageQueue;
+}
