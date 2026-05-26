@@ -1,2 +1,11 @@
 .superpowers/
 .worktrees/
+.next/
+node_modules/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.local
+.env.*.local
+*.log
